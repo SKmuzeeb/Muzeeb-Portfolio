@@ -13,7 +13,8 @@ npm run lint
 
 | Path | What it holds |
 | --- | --- |
-| `src/data/projects.js` | All nine projects: why, who, steps, decisions, tools. Edit words here. |
+| `src/data/projects.js` | Every project and the parts it is split into. Each part gets its own page. Edit words here. |
+| `src/components/figures.jsx` | The small interactive figure on each part's page. |
 | `src/data/site.js` | Name, links, work history. Set `email` to show it on the contact page. |
 | `src/data/logos.js` | Official tool marks. Rebuild with `node tools/build-logos.mjs`. |
 | `src/stage/` | The live 3D hero, the object models and the drawn device screens. |

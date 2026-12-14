@@ -28,7 +28,12 @@ export default function Resume() {
           <section key={title}>
             <h2>{title}</h2>
             {projects.filter((p) => Boolean(p.own) === own && p.slug !== 'hire-target').map((p) => (
-              <div key={p.slug}><h3>{p.name}</h3><p>{p.line} {p.stack.map(([n]) => n).join(', ')}.</p></div>
+              <div key={p.slug}>
+                <h3>{p.name}</h3>
+                <p>{p.line}</p>
+                <ul>{p.parts.map((part) => <li key={part.slug}><strong>{part.name}.</strong> {part.line}</li>)}</ul>
+                <p>{p.stack.map(([n]) => n).join(', ')}.</p>
+              </div>
             ))}
           </section>
         ))}

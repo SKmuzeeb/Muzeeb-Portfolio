@@ -18,13 +18,13 @@ export const experience = [
   {
     company: 'AVA Software',
     position: 'Full stack developer',
-    summary: 'Node.js services and React interfaces that move companies between Microsoft 365 and Google Workspace.',
+    summary: 'Moving companies from Google to Microsoft: Gmail, groups, Teams and Drive permissions, with support for Slack to Teams.',
     project: 'migratron',
   },
   {
     company: 'Site2Gym',
     position: 'Full stack developer',
-    summary: 'Members, trainers, staff, payments and stock for gyms running more than one club.',
+    summary: 'Staff management, personal training, the supplements store with Stripe, and the public website, on both the frontend and the backend.',
     project: 'site2gym',
   },
 ]

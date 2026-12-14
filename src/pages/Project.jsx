@@ -1,68 +1,41 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import {
-  ArrowRight, ArrowRightLeft, ArrowUpRight, Building2, CalendarCheck, CalendarDays, ClipboardCheck, Code, CreditCard, Dumbbell,
-  FileCheck, Handshake, IdCard, IndianRupee, KeyRound, ListChecks, LogIn, LogOut, MailCheck, Mic, Package, Power, QrCode, School,
-  ScrollText, Search, Send, ShieldCheck, ShoppingCart, Smartphone, Sparkles, Star, Target, Ticket, UserCheck, UserPlus, Users, Waypoints,
-} from 'lucide-react'
+import { useEffect, useRef } from 'react'
+import { Link, useLocation, useParams } from 'react-router-dom'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import Nav from '../components/Nav.jsx'
 import Art from '../components/Art.jsx'
+import Figure from '../components/figures.jsx'
 import Film from '../components/Film.jsx'
 import Logo from '../components/Logo.jsx'
-import { getProject, projects } from '../data/projects.js'
+import { contentsOf, getProject, projects } from '../data/projects.js'
 import { useTitle } from '../hooks.js'
 import NotFound from './NotFound.jsx'
 
-const ICONS = {
-  ArrowRightLeft, Building2, CalendarCheck, CalendarDays, ClipboardCheck, Code, CreditCard, Dumbbell, FileCheck, Handshake, IdCard,
-  IndianRupee, KeyRound, ListChecks, LogIn, LogOut, MailCheck, Mic, Package, Power, QrCode, School, ScrollText, Search, Send,
-  ShieldCheck, ShoppingCart, Smartphone, Sparkles, Star, Target, Ticket, UserCheck, UserPlus, Users, Waypoints,
-}
-
-/** The big icon redraws itself as each step reaches the middle of the screen. */
-function Steps({ p }) {
-  const list = useRef(null)
-  const [active, setActive] = useState(0)
+/** Every page of the project. It stays in place while the content beside it changes. */
+function Side({ p }) {
+  const nav = useRef(null)
+  const { pathname } = useLocation()
   useEffect(() => {
-    const items = [...list.current.children]
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting) setActive(items.indexOf(e.target))
-    }, { rootMargin: '-45% 0px -45% 0px' })
-    items.forEach((i) => io.observe(i))
-    return () => io.disconnect()
-  }, [])
-  const Big = ICONS[p.steps[active][0]]
+    const here = nav.current.querySelector('[aria-current]')
+    nav.current.scrollLeft = here.offsetLeft - (nav.current.clientWidth - here.offsetWidth) / 2
+  }, [pathname])
+  const pages = [{ to: `/projects/${p.slug}`, name: 'Overview' }, ...contentsOf(p)]
   return (
-    <section className="how">
-      <div className="how-stage">
-        <h2>How it works</h2>
-        <div className={`how-icon theme-${p.theme}`} aria-hidden="true">
-          <Big key={active} strokeWidth={1.4} />
-          <div className="how-dots">{p.steps.map(([, t], i) => <i key={t} className={i <= active ? 'is-on' : ''} />)}</div>
-        </div>
-      </div>
-      <ol ref={list}>
-        {p.steps.map(([icon, title, text], i) => {
-          const Icon = ICONS[icon]
-          return (
-            <li key={title} className={i === active ? 'is-active' : ''}>
-              <span className={`how-small theme-${p.theme}`} aria-hidden="true"><Icon size={26} strokeWidth={1.75} /></span>
-              <div><h3>{title}</h3><p>{text}</p></div>
-            </li>
-          )
-        })}
-      </ol>
-    </section>
+    <aside className="side">
+      <p className="side-name">{p.name}</p>
+      <nav ref={nav} aria-label={`Pages of ${p.name}`}>
+        <ul>
+          {pages.map((x) => <li key={x.to}><Link to={x.to} aria-current={x.to === pathname ? 'page' : undefined}>{x.name}</Link></li>)}
+        </ul>
+      </nav>
+    </aside>
   )
 }
 
-function Case({ p }) {
-  const next = projects[(projects.indexOf(p) + 1) % projects.length]
+function Overview({ p }) {
   return (
-    <main id="main">
-      <header className={`opener theme-${p.theme}`}>
-        <Nav />
-        <div className="opener-copy">
+    <>
+      <header className="intro">
+        <div>
           <p className="where">{p.where}</p>
           <h1>{p.name}</h1>
           <p className="lead">{p.line}</p>
@@ -73,13 +46,14 @@ function Case({ p }) {
             </div>
           )}
         </div>
-        <Art slug={p.slug} play />
+        <div className={`show theme-${p.theme}`}><Art slug={p.slug} play /></div>
       </header>
 
       <section className="why">
         <div>
           <h2>Why it was needed</h2>
           <p className="why-text">{p.why}</p>
+          <p className="why-mine">{p.mine}</p>
         </div>
         <div>
           <h2>Who uses it</h2>
@@ -87,11 +61,13 @@ function Case({ p }) {
         </div>
       </section>
 
-      <Steps p={p} />
-
-      <section className="built">
-        <h2>How I built it</h2>
-        <dl>{p.built.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+      <section className="contents">
+        <h2>{p.related ? 'What it makes' : 'What I built'}</h2>
+        <ul>
+          {contentsOf(p).map((c) => (
+            <li key={c.to}><Link to={c.to}><h3>{c.name}</h3><p>{c.line}</p><ArrowRight aria-hidden="true" /></Link></li>
+          ))}
+        </ul>
       </section>
 
       <section className="used">
@@ -102,18 +78,62 @@ function Case({ p }) {
           ))}
         </ul>
       </section>
+    </>
+  )
+}
 
-      <Link className={`next theme-${next.theme}`} to={`/projects/${next.slug}`}>
-        <span><em>Next project</em><strong>{next.name} <ArrowRight aria-hidden="true" /></strong></span>
-        <Art slug={next.slug} />
-      </Link>
-    </main>
+function Part({ p, part }) {
+  const after = p.parts[p.parts.indexOf(part) + 1]
+  return (
+    <>
+      <header>
+        <h1>{part.name}</h1>
+        <p className="lead">{part.line}</p>
+      </header>
+      <div className="part-first">
+        <div className={`show theme-${p.theme}`}><Figure show={part.show} label={`${part.name}, interactive example`} /></div>
+        <section>
+          <h2>What it does</h2>
+          <dl className="points">{part.points.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+        </section>
+      </div>
+      <div className="part-more">
+        <section className="works">
+          <h2>How it works</h2>
+          <ol>{part.steps.map((s) => <li key={s}>{s}</li>)}</ol>
+        </section>
+        <section className="part-tools">
+          <h2>Built with</h2>
+          <ul>{part.tools.map((t) => <li key={t}><Logo name={t} />{t}</li>)}</ul>
+          {part.art && <Art slug={part.art} />}
+        </section>
+      </div>
+      {after && <Link className="turn" to={`/projects/${p.slug}/${after.slug}`}><span>Next</span><strong>{after.name} <ArrowRight aria-hidden="true" /></strong></Link>}
+    </>
   )
 }
 
 export default function Project() {
-  const { slug } = useParams()
+  const { slug, part: partSlug } = useParams()
   const p = getProject(slug)
-  useTitle(p?.name || 'Page not found')
-  return p ? <Case key={slug} p={p} /> : <NotFound />
+  const part = partSlug && p?.parts.find((x) => x.slug === partSlug)
+  const found = p && (!partSlug || part)
+  useTitle(found ? (part ? `${part.name}, ${p.name}` : p.name) : 'Page not found')
+  if (!found) return <NotFound />
+  const next = projects[(projects.indexOf(p) + 1) % projects.length]
+  return (
+    <main id="main">
+      <div className={`work theme-${p.theme}`}>
+        <Nav />
+        <Side key={slug} p={p} />
+        <article className="page" key={`${slug}/${partSlug}`}>{part ? <Part p={p} part={part} /> : <Overview p={p} />}</article>
+      </div>
+      {(!part || part === p.parts.at(-1)) && (
+        <Link className={`next theme-${next.theme}`} to={`/projects/${next.slug}`}>
+          <span><em>Next project</em><strong>{next.name} <ArrowRight aria-hidden="true" /></strong></span>
+          <Art key={next.slug} slug={next.slug} />
+        </Link>
+      )}
+    </main>
+  )
 }

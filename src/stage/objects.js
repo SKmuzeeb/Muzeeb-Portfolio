@@ -226,8 +226,8 @@ function enzo(tex) {
 
 function migratron() {
   const root = new THREE.Group()
-  const from = tile('Microsoft Graph', { size: 1.75 })
-  const to = tile('Google APIs', { size: 1.75 })
+  const from = tile('Google APIs', { size: 1.75 })
+  const to = tile('Microsoft Graph', { size: 1.75 })
   from.position.x = -1.95
   to.position.x = 1.95
   root.add(from, to)

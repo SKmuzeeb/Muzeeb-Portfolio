@@ -5,7 +5,7 @@ import Hero from '../stage/Hero.jsx'
 import Art from '../components/Art.jsx'
 import Logo from '../components/Logo.jsx'
 import Experience from '../components/Experience.jsx'
-import { projects, toolbox } from '../data/projects.js'
+import { contentsOf, projects, toolbox } from '../data/projects.js'
 import { prefersReduced, useTitle } from '../hooks.js'
 
 const clamp = (v) => Math.max(0, Math.min(1, v))
@@ -63,15 +63,6 @@ function Panels() {
   )
 }
 
-function Names({ title, list }) {
-  return (
-    <div>
-      <h3>{title}</h3>
-      <ul>{list.map((p) => <li key={p.slug}><Link to={`/projects/${p.slug}`}>{p.name}</Link></li>)}</ul>
-    </div>
-  )
-}
-
 export default function Home() {
   useTitle()
   return (
@@ -80,9 +71,16 @@ export default function Home() {
       <div className="over">
         <section id="work">
           <div className="index">
-            <h2>Four years, nine projects</h2>
-            <Names title="My own products" list={projects.filter((p) => p.own)} />
-            <Names title="For employers and clients" list={projects.filter((p) => !p.own)} />
+            <h2>Four years of work, piece by piece</h2>
+            <ul>
+              {projects.map((p) => (
+                <li key={p.slug}>
+                  <h3><Link to={`/projects/${p.slug}`}>{p.name}</Link></h3>
+                  <p>{p.where}</p>
+                  <ul>{contentsOf(p).map((c) => <li key={c.to}><Link to={c.to}>{c.name}</Link></li>)}</ul>
+                </li>
+              ))}
+            </ul>
           </div>
           <Panels />
         </section>

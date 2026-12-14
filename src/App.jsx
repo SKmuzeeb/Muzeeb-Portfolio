@@ -28,10 +28,14 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/projects/:slug" element={<Project />} />
+          <Route path="/projects/:slug/:part" element={<Project />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/resume" element={<Resume />} />
           {/* Addresses from the previous version of the site. */}
+          <Route path="/projects/payment-workflows" element={<Navigate to="/projects/site2gym/supplements" replace />} />
+          <Route path="/projects/employee-club-management" element={<Navigate to="/projects/site2gym/staff-day" replace />} />
+          <Route path="/projects/personal-training" element={<Navigate to="/projects/site2gym/personal-training" replace />} />
           <Route path="/projects" element={<Navigate to="/#work" replace />} />
           <Route path="/case-studies" element={<Navigate to="/#work" replace />} />
           <Route path="/experience" element={<Navigate to="/about" replace />} />

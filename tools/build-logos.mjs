@@ -8,6 +8,7 @@ const want = {
   LangGraph: ['siLanggraph', '#1c3c3c'], LangChain: ['siLangchain', '#1c3c3c'], 'Three.js': ['siThreedotjs', '#111111'], 'TensorFlow.js': ['siTensorflow', '#f57200'],
   'Knex.js': ['siKnexdotjs', '#d26b38'], Stripe: ['siStripe', '#635bff'], 'GitHub Actions': ['siGithubactions', '#2088ff'], Git: ['siGit'], GitHub: ['siGithub', '#181717'],
   JavaScript: ['siJavascript', '#c9a800'], Postman: ['siPostman'], Vite: ['siVite', '#7a55f0'], Docker: ['siDocker', '#1d7fd1'], Zoho: ['siZoho', '#d7332a'], HTML: ['siHtml5', '#e34f26'],
+  Gmail: ['siGmail'], 'Google Drive': ['siGoogledrive', '#1a73e8'],
   'REST APIs': null, Helcim: null, Groq: null,
 }
 const out = {}
@@ -23,9 +24,12 @@ out['Google APIs'] = [
   ['#EA4335', 'M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z'],
 ]
 out['Microsoft Graph'] = [['#F25022', 'M2 2h9.5v9.5H2z'], ['#7FBA00', 'M12.5 2H22v9.5h-9.5z'], ['#00A4EF', 'M2 12.5h9.5V22H2z'], ['#FFB900', 'M12.5 12.5H22V22h-9.5z']]
-// Amazon's marks left Simple Icons; these come from its last release that had them.
-for (const [name, slug, hex] of [['AWS Lambda', 'awslambda', '#e8750a'], ['Amazon S3', 'amazons3', '#3f8624']]) {
-  const svg = await (await fetch(`https://unpkg.com/simple-icons@13/icons/${slug}.svg`)).text()
+// Amazon's, Microsoft's and Slack's marks left Simple Icons; these come from the last releases that had them.
+for (const [name, slug, hex] of [
+  ['AWS Lambda', 'awslambda', '#e8750a'], ['Amazon S3', 'amazons3', '#3f8624'], ['Amazon Cognito', 'amazoncognito', '#dd344c'],
+  ['Outlook', 'microsoftoutlook@11', '#0078d4'], ['Microsoft Teams', 'microsoftteams@11', '#6264a7'], ['OneDrive', 'microsoftonedrive@11', '#0078d4'], ['Slack', 'slack', '#4a154b']]) {
+  const [file, release = 13] = slug.split('@')
+  const svg = await (await fetch(`https://unpkg.com/simple-icons@${release}/icons/${file}.svg`)).text()
   const d = svg.match(/<path d="([^"]+)"/)?.[1]
   if (d) out[name] = [[hex, d]]
   else console.log('no mark:', name)
