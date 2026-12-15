@@ -15,6 +15,7 @@ export const projects = [
     why: 'Companies that merge or switch provider end up paying for two of everything: two tenants, two sets of licences, two places to look for a file. Migratron brings them into one, so the extra cost and the confusion both go.',
     uses: ['Companies moving from Google Workspace to Microsoft 365', 'Groups running two tenants after a merger', 'Teams leaving Slack for Microsoft Teams'],
     mine: 'I handled the Gmail, groups, Teams and Drive permission migrations, supported Slack to Teams, and worked on access and sign-in.',
+    link: ['Open avamigratron.com', 'https://avamigratron.com/'],
     stack: [['React', 'Dashboard'], ['Node.js', 'Migration services'], ['PostgreSQL', 'Progress and records'], ['AWS Lambda', 'Background work'], ['Microsoft Graph', 'Microsoft 365 side'], ['Google APIs', 'Workspace side'], ['Slack', 'Channels and messages'], ['Git', 'Version control']],
     parts: [
       {
