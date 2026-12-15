@@ -352,6 +352,7 @@ export const projects = [
     uses: ['Teachers marking class and homework', 'Office staff handling admissions, fees and buses', 'Students and families following along'],
     mine: 'This is my own product. I design it, build it and run it.',
     stack: [['React', 'Interface'], ['TypeScript', 'One language, both ends'], ['Node.js', 'Server'], ['NestJS', 'API'], ['Prisma', 'Database access'], ['PostgreSQL', 'Data']],
+    link: ['Open Enzo Schools', 'https://enzo-schools-dev-50048914345.development.catalystappsail.in/login'],
     film: { src: '/media/enzo-film.mp4', captions: '/media/enzo-film.vtt', title: 'Enzo Schools demo', time: '2 min' },
     parts: [
       {
