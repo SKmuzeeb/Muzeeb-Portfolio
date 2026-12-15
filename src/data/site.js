@@ -2,7 +2,7 @@
 export const profile = {
   name: 'Mohammad Muzeeb Shaik',
   role: 'Full stack developer with four years of experience, founder of Hire Target',
-  email: null,
+  email: 'skmuzeeb9666@gmail.com',
   linkedin: 'https://www.linkedin.com/in/mohammad-muzeeb-shaik-010597412',
   github: 'https://github.com/SKmuzeeb',
   companyEmail: 'contact@hiretarget.in',
