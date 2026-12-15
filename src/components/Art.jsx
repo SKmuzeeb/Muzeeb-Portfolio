@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { prefersReduced } from '../hooks.js'
 
 const clamp = (v) => Math.max(0, Math.min(1, v))
+const loadLive = () => import('../stage/live.js')
 
 /** 0 as the element enters at the bottom of the screen, 1 as it leaves at the top. */
 const passing = (el) => {
@@ -14,7 +15,52 @@ const passing = (el) => {
  * by `progress(el)` (scroll), or by itself once when `play` is set. The pointer
  * nudges it either way. Frames load near the screen and are let go when far.
  */
-export default function Art({ slug, frames = 24, size = [1100, 900], progress = passing, play = false, className = '' }) {
+/** Every scene is drawn live (stage/live.js); without WebGL, its pre-rendered frames stand in. */
+export default function Art(props) {
+  const [failed, setFailed] = useState(false)
+  return failed ? <FrameArt {...props} /> : <LiveArt {...props} onFail={() => setFailed(true)} />
+}
+
+/** Draws the scene live once it nears the screen, and runs it only while it is on it. */
+function LiveArt({ slug, size = [1100, 900], className = '', onFail }) {
+  const ref = useRef(null)
+  const fail = useRef(onFail)
+  useEffect(() => { fail.current = onFail }, [onFail])
+  useEffect(() => {
+    const canvas = ref.current
+    let live = null
+    let seen = false
+    let gone = false
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting || live) return
+      near.disconnect()
+      loadLive()
+        .then(({ liveScene }) => liveScene(canvas, slug, { still: prefersReduced() }))
+        .then((made) => {
+          if (gone) return made.dispose()
+          live = made
+          if (seen) live.start()
+        })
+        .catch(() => !gone && fail.current?.())
+    }, { rootMargin: '60%' })
+    const here = new IntersectionObserver(([e]) => {
+      seen = e.isIntersecting
+      if (seen) live?.start()
+      else live?.stop()
+    })
+    near.observe(canvas)
+    here.observe(canvas)
+    return () => {
+      gone = true
+      near.disconnect()
+      here.disconnect()
+      live?.dispose()
+    }
+  }, [slug])
+  return <canvas ref={ref} className={`art ${className}`} style={{ aspectRatio: `${size[0]} / ${size[1]}` }} aria-hidden="true" />
+}
+
+function FrameArt({ slug, frames = 24, size = [1100, 900], progress = passing, play = false, className = '' }) {
   const ref = useRef(null)
   const turn = useRef(progress)
   useEffect(() => { turn.current = progress }, [progress])

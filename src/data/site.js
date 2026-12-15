@@ -8,6 +8,19 @@ export const profile = {
   companyEmail: 'contact@hiretarget.in',
 }
 
+/** Newest first. Without a `logo`, give `initials` to stand in. */
+export const education = [
+  {
+    school: 'Saveetha School of Engineering',
+    place: 'Saveetha Institute of Medical and Technical Sciences, Chennai',
+    degree: 'Bachelor of Engineering, Computer Science and Engineering',
+    logo: '/media/saveetha.png',
+    alt: 'Saveetha Institute of Medical and Technical Sciences emblem',
+  },
+  { school: 'NR’s Brilliant Junior College', place: 'Vijayawada', degree: 'Intermediate', logo: '/media/nrs-brilliant.png', alt: 'NR’s Brilliant Junior College logo' },
+  { school: 'Bhashyam Public School', place: 'Guntur', degree: 'Class 10', logo: '/media/bhashyam.png', alt: 'Bhashyam emblem' },
+]
+
 export const experience = [
   {
     company: 'Hire Target',

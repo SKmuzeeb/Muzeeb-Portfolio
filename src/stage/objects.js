@@ -240,15 +240,28 @@ function migratron() {
       root.rotation.y = -0.2 + t * 0.4
       from.rotation.y = 0.42
       to.rotation.y = -0.42
+      fly(t * 0.5)
+    },
+    /** On the site: the items never stop crossing, about one every 0.7 s. */
+    live(sec) {
+      root.rotation.y = Math.sin(sec * 0.35) * 0.14
+      from.rotation.y = 0.42
+      to.rotation.y = -0.42
+      const lift = (k) => Math.max(0, Math.sin(k)) * 0.05
+      from.position.y = lift(sec * 2.2)
+      to.position.y = lift(sec * 2.2 - 1.6)
+      fly(sec * 0.24)
+    },
+  }
+  function fly(t) {
       items.forEach((it, i) => {
-        const u = (t * 0.5 + i / items.length) % 1
+        const u = (t + i / items.length) % 1
         const a = Math.PI * (1 - u)
         const s = ease(clamp(Math.sin(u * Math.PI) * 2)) * 0.9
         it.scale.setScalar(Math.max(0.001, s))
         it.position.set(Math.cos(a) * 1.95, 2.05 + Math.sin(a) * 1.15, 0.1)
         it.rotation.set(0.1, -0.3 + u * 0.6, (0.5 - u) * 0.5)
       })
-    },
   }
 }
 
@@ -500,8 +513,46 @@ function toolkit() {
         k.rotation.z = ease(u) * 0.1
       })
     },
+    /**
+     * On the site: the keys drop in one after another, land with a squash and
+     * settle; after that a wave of hops runs across the board every few seconds.
+     */
+    live(sec) {
+      root.rotation.y = -0.08 + Math.sin(sec * 0.3) * 0.06
+      keys.forEach((k, i) => {
+        const col = i % 5
+        const row = Math.floor(i / 5)
+        const at = DROP[i] * 0.07
+        const u = clamp((sec - at) / 0.42)
+        let y = (1 - u * u) * 7
+        let land = sec - at - 0.42
+        let tilt = (1 - u) * (i % 2 ? 0.5 : -0.5)
+        const lap = sec - 1.9
+        if (lap > 0) {
+          const n = Math.floor(lap / 3.2)
+          const order = n % 2 ? 4 - col + row : col + (2 - row)
+          const k0 = (lap % 3.2) - order * 0.075
+          if (k0 > 0 && k0 < 0.46) {
+            const q = k0 / 0.46
+            y = 4 * q * (1 - q) * 0.95
+            tilt = Math.sin(q * Math.PI) * (n % 2 ? -0.12 : 0.12)
+          }
+          if (k0 >= 0.46) land = k0 - 0.46
+          else if (k0 > -0.12 && k0 <= 0) land = -1 - k0
+        }
+        // A squash on landing that springs back; a small crouch before a hop.
+        let sq = 0
+        if (land >= 0 && land < 0.8) sq = Math.exp(-land * 9) * Math.cos(land * 30) * 0.28
+        else if (land < -1) sq = (-land - 1) * 1.2
+        k.position.y = y
+        k.rotation.z = tilt
+        k.scale.set(1 + sq * 0.35, Math.max(0.6, 1 - sq), 1 + sq * 0.35)
+        k.visible = u > 0
+      })
+    },
   }
 }
+const DROP = [7, 2, 12, 0, 9, 5, 14, 3, 10, 1, 8, 6, 13, 4, 11]
 
 export const SCENES = {
   toolkit,

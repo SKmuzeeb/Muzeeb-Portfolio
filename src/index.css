@@ -151,6 +151,17 @@ img, svg, video, canvas { display: block; max-width: 100%; }
 .jobs li { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 4px 32px; align-items: baseline; padding: 26px 0; border-top: 2px solid var(--line); }
 .job-role { font-weight: 540; color: var(--iris-deep); }
 .job-text { color: var(--ink-soft); }
+.school-title { margin-top: clamp(56px, 6vw, 96px); }
+.jobs .schools { margin-top: clamp(20px, 2.6vw, 36px); }
+.jobs .school { display: flex; align-items: center; gap: clamp(18px, 2.4vw, 32px); padding: 22px 0; border-top: 2px solid var(--line); }
+.school img, .school-mark { flex: none; width: clamp(72px, 7vw, 104px); height: auto; aspect-ratio: 1; padding: 8px; border-radius: 50%; background: #fff; }
+.school-mark { display: grid; place-items: center; color: var(--iris-deep); font-size: clamp(1.25rem, 1rem + 0.8vw, 1.75rem); font-weight: 760; font-stretch: 112%; letter-spacing: -0.03em; }
+.school h3 { font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem); }
+.school .job-role { margin-top: 4px; }
+.resume-school { display: flex; align-items: center; gap: 18px; }
+.resume-school + .resume-school { margin-top: 14px; }
+.resume-school img { flex: none; height: auto; aspect-ratio: 1; border-radius: 50%; background: #fff; }
+.resume-school img, .resume-school .school-mark { width: 64px; padding: 4px; font-size: 1.125rem; }
 .job-text a { color: var(--ink); font-weight: 540; text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
 
 /* ── Project page ───────────────────────────────────────── */

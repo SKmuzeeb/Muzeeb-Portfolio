@@ -14,7 +14,7 @@ const browser = await puppeteer.launch({
 })
 const page = await browser.newPage()
 page.on('pageerror', (e) => console.log('page error:', e.message))
-await page.goto(`http://localhost:${process.env.PORT || 4181}/tools/reel.html`)
+await page.goto(`http://localhost:${process.env.PORT || 4181}/tools/reel.html${process.env.TALL ? "?tall" : ""}`)
 await page.waitForFunction('window.ready', { timeout: 90000 })
 const grab = async (t, sub) => Buffer.from((await page.evaluate((a, b) => window.shot(a, b), t, sub)).split(',')[1], 'base64')
 

@@ -9,8 +9,10 @@ import { SCENES } from '../src/stage/objects.js'
 import { buildHita, buildLaptop, buildLogo, buildPhone, buildTablet } from '../src/stage/models.js'
 import { buildSet, loadTextures, moveKey } from './studio.js'
 
-const W = 1920
-const H = 1080
+/** `?tall` renders a 1080 by 1920 cut for Reels and Shorts. */
+const TALL = new URLSearchParams(location.search).has('tall')
+const W = TALL ? 1080 : 1920
+const H = TALL ? 1920 : 1080
 const C = { ink: '#1d1433', paper: '#f5f3fb', plum: '#2d1f52', lilac: '#cdc8fb', peach: '#ffb796', iris: '#a39ef8', mint: '#9edbc2', butter: '#ffd98a', deep: '#5b54d6', ember: '#f0602f' }
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
@@ -89,7 +91,7 @@ const framed = (s, { dolly = 1, yaw = 0, pitch = 0.19, roll = 0, down = 0, side 
   camera.setViewOffset(W, H, -side * W, -down * H, W, H)
 }
 
-const props = Object.fromEntries(['hita', 'hirenzo', 'enzo-schools', 'migratron', 'payment-workflows', 'toolkit'].map((k) => [k, SCENES[k](tex)]))
+const props = Object.fromEntries(['hita', 'hirenzo', 'enzo-schools', 'migratron', 'site2gym', 'toolkit'].map((k) => [k, SCENES[k](tex)]))
 
 /* ── 1. A ball drops, a name lands (0 to 2) ─────────────── */
 const ball = new THREE.Group()
@@ -110,8 +112,11 @@ const world = (x, y) => [(x - W / 2) * perPx, 1.2 - (y - H / 2) * perPx]
 function opening(g, t) {
   g.fillStyle = C.lilac
   g.fillRect(0, 0, W, H)
-  const size = fit(g, 'Muzeeb Shaik', W * 0.9)
-  const base = H * 0.63
+  const size = TALL ? fit(g, 'Muzeeb', W * 0.86) : fit(g, 'Muzeeb Shaik', W * 0.9)
+  // Tall: the name sits on two lines and the ball hops down from one to the other.
+  const baseA = TALL ? H * 0.5 : H * 0.63
+  const baseB = TALL ? baseA + size * 0.92 : baseA
+  const base = t < 0.5 ? baseA : baseB
   const hit = [0.5, 1, 1.5]
   const wobble = (i, n, at) => {
     const d = Math.abs(i / n - 0.5) * 0.12
@@ -131,13 +136,14 @@ function opening(g, t) {
   const left = (W - full) / 2
   const w1 = g.measureText('Muzeeb').width
   const w2 = g.measureText('Shaık').width
-  letters(g, 'Muzeeb', left + w1 / 2, base, size, C.deep, pop(hit[0]))
-  const second = letters(g, 'Shaık', left + full - w2 / 2, base, size, C.deep, pop(hit[1]))
-  const dot = [second[3].x, base - size * 0.655]
+  letters(g, 'Muzeeb', TALL ? W / 2 : left + w1 / 2, baseA, size, C.deep, pop(hit[0]))
+  const second = letters(g, 'Shaık', TALL ? W / 2 : left + full - w2 / 2, baseB, size, C.deep, pop(hit[1]))
+  const dot = [second[3].x, baseB - size * 0.655]
   const r0 = size * 0.36
   const r1 = size * 0.1
 
-  const floor = base - r0
+  const floor = baseA - r0
+  const floor2 = baseB - r0
   let p
   let r = r0
   let sq
@@ -147,11 +153,11 @@ function opening(g, t) {
     sq = 1 + k * 0.14
   } else if (t < hit[1]) {
     const k = (t - hit[0]) / 0.5
-    p = [mix(W * 0.5, W * 0.6, k), floor - 4 * k * (1 - k) * H * 0.36]
+    p = [mix(W * 0.5, W * 0.6, k), mix(floor, floor2, k) - 4 * k * (1 - k) * H * (TALL ? 0.2 : 0.36)]
     sq = 1 - 0.34 * Math.exp(-k * 15) + (k > 0.6 ? 0.06 : 0)
   } else if (t < hit[2]) {
     const k = (t - hit[1]) / 0.5
-    p = [mix(W * 0.6, dot[0], inout(k) * 0.3 + k * 0.7), mix(floor, dot[1], k) - 4 * k * (1 - k) * H * 0.34]
+    p = [mix(W * 0.6, dot[0], inout(k) * 0.3 + k * 0.7), mix(floor2, dot[1], k) - 4 * k * (1 - k) * H * (TALL ? 0.2 : 0.34)]
     r = mix(r0, r1, out(k))
     sq = 1 - 0.34 * Math.exp(-k * 15)
   } else {
@@ -190,21 +196,25 @@ function opening(g, t) {
 }
 
 /* ── 2. Four years building products (2 to 4) ───────────── */
+/** Tall frames stretch the words upward to fill the height. */
+const V = TALL ? 2.1 : 1
 function words(g, t) {
   const b = Math.min(3, Math.floor(t / 0.5))
   const k = t - b * 0.5
   if (b === 0) {
     g.fillStyle = C.ember
     g.fillRect(0, 0, W, H)
-    const size = H * 0.285
-    for (let i = 0; i < 4; i += 1) {
+    const rows = TALL ? 7 : 4
+    const gap = TALL ? H * 0.138 : H * 0.24
+    const size = TALL ? Math.min(fit(g, 'Four', W * 0.94) / 2.15, gap / 0.74) : H * 0.285
+    for (let i = 0; i < rows; i += 1) {
       const s = spring((k - i * 0.065) * 4, 2, 5.5)
       if (k < i * 0.065) continue
       const x = W / 2 + (i % 2 ? 1 : -1) * (1 - s) * W * 0.7
       g.save()
-      g.translate(x, H * 0.228 + i * H * 0.24)
+      g.translate(x, (TALL ? H * 0.115 : H * 0.228) + i * gap)
       g.scale(2.15, 1)
-      letters(g, 'Four', 0, 0, size, i === 3 ? C.ink : C.butter)
+      letters(g, 'Four', 0, 0, size, i === rows - 1 ? C.ink : C.butter)
       g.restore()
     }
   } else if (b === 1) {
@@ -213,7 +223,7 @@ function words(g, t) {
     const size = fit(g, 'years', W * 0.94)
     letters(g, 'years', W / 2, H * 0.63, size, C.lilac, (i) => {
       const s = spring((k - i * 0.018 + 0.04) * 3.4, 2, 5)
-      return { y: (i % 2 ? -1 : 1) * (1 - s) * H * 0.9, r: (i % 2 ? 1 : -1) * (1 - s) * 0.5 }
+      return { y: (i % 2 ? -1 : 1) * (1 - s) * H * 0.9, r: (i % 2 ? 1 : -1) * (1 - s) * 0.5, sy: V }
     })
   } else if (b === 2) {
     g.fillStyle = C.mint
@@ -224,7 +234,7 @@ function words(g, t) {
       const u = clamp((k - d) / 0.17)
       const land = Math.exp(-(k - d - 0.17) * 16)
       const q = u === 1 ? 0.3 * land : 0
-      return { y: (u * u - 1) * H * 1.1, sy: 1.9 - q, sx: 1 + q * 0.35 }
+      return { y: (u * u - 1) * H * 1.1, sy: (1.9 - q) * (TALL ? 1.6 : 1), sx: 1 + q * 0.35 }
     })
   } else {
     g.fillStyle = C.ink
@@ -233,7 +243,7 @@ function words(g, t) {
     face(g, size)
     const full = g.measureText('products').width
     const ox = (W - full) / 2 + g.measureText('pr').width + g.measureText('o').width * 0.48
-    const oy = H * 0.6 - size * 0.265
+    const oy = H * 0.6 - size * 0.265 * V
     // Dive through the counter of the o.
     const z = Math.exp(inn(span(k, 0.14, 0.5)) * 4.6)
     const m = inout(span(k, 0.12, 0.42))
@@ -242,7 +252,7 @@ function words(g, t) {
     if (k > 0.14) {
       g.save()
       g.beginPath()
-      g.ellipse(cx, cy, size * 0.2 * z, size * 0.2 * z, 0, 0, 7)
+      g.ellipse(cx, cy, size * 0.2 * z, size * 0.2 * z * V, 0, 0, 7)
       g.clip()
       project(g, 0, k - 0.5)
       g.restore()
@@ -253,7 +263,7 @@ function words(g, t) {
     g.translate(-ox, -oy)
     letters(g, 'products', W / 2, H * 0.6, size, C.lilac, (i) => {
       const s = spring((k - i * 0.01 + 0.03) * 4.5, 1.9, 6)
-      return { sy: s, a: 1 }
+      return { sy: s * V, a: 1 }
     })
     g.restore()
   }
@@ -263,8 +273,8 @@ const SHOWS = [
   ['hita', 'HITA', ['Career', 'coach'], C.butter, C.ember, 0.66],
   ['hirenzo', 'Hirenzo', ['AI', 'interviewer'], C.iris, C.plum, 0.6],
   ['enzo-schools', 'Enzo', ['Runs a', 'whole', 'school'], C.mint, '#0f5c48', 0.58],
-  ['migratron', 'Migratron', ['Microsoft', 'to Google'], C.plum, C.deep, 0.6],
-  ['payment-workflows', 'Payments', ['Stripe', 'checkout'], C.peach, '#ffffff', 0.62],
+  ['migratron', 'Migratron', ['Google', 'to Microsoft'], C.plum, C.deep, 0.6],
+  ['site2gym', 'Site2Gym', ['Gyms, trainers', 'and payments'], C.peach, C.ink, 0.62],
 ]
 function project(g, n, t) {
   const [key, name, note, bg, ink, fill] = SHOWS[n]
@@ -285,16 +295,16 @@ function project(g, n, t) {
     dolly: mix(2.6, 1, arrive) - t * 0.05,
     yaw: dir * (1 - arrive) * 1.5,
     roll: dir * (1 - arrive) * 0.35,
-    down: 0.115 + (1 - arrive) * 0.3,
-    side: 0.075,
-    fill,
+    down: (TALL ? -0.03 : 0.115) + (1 - arrive) * 0.3,
+    side: TALL ? 0 : 0.075,
+    fill: TALL ? Math.min(0.96, fill * 1.45) : fill,
   }))
   note.forEach((line, i) => {
     const c = out(span(t, 0.12 + i * 0.06, 0.42 + i * 0.06))
-    face(g, 62, 660)
+    face(g, TALL ? 70 : 62, 660)
     g.globalAlpha = c
     g.fillStyle = bg === C.plum ? '#ffffff' : C.ink
-    g.fillText(line, W * 0.035 - (1 - c) * 120, H * 0.925 - (note.length - 1 - i) * 68)
+    g.fillText(line, (TALL ? W * 0.06 : W * 0.035) - (1 - c) * 120, H * (TALL ? 0.94 : 0.925) - (note.length - 1 - i) * (TALL ? 78 : 68))
   })
   g.globalAlpha = 1
 }
@@ -322,7 +332,7 @@ function stack(g, t) {
     camera.clearViewOffset()
     const yaw = mix(-0.75, 0.42, k)
     const pitch = mix(0.62, 1.02, k)
-    const d = mix(13.5, 18.2, k) + inn(span(t, 2.2, 2.5)) * -13
+    const d = (mix(13.5, 18.2, k) + inn(span(t, 2.2, 2.5)) * -13) * (TALL ? 1.45 : 1)
     camera.position.set(Math.sin(yaw) * Math.cos(pitch) * d, Math.sin(pitch) * d, Math.cos(yaw) * Math.cos(pitch) * d)
     camera.lookAt(0, 0.2, 0)
     camera.rotateZ(mix(0.1, -0.05, k))
@@ -339,6 +349,11 @@ const cast = {
 }
 const troupe = new THREE.Group()
 for (const c of Object.values(cast)) troupe.add(c[0].root)
+// Tall frames gather the cast into a tighter, deeper group.
+if (TALL) {
+  const at = { tablet: [-1.1, -3.4, 0.9], laptop: [0.1, -0.6, 0.95], phone: [1.65, 2.3, 0.8], logo: [1.85, -3.3, 0.72], hita: [-1.35, 2.6, 0.82] }
+  for (const [k, [x, z, sc]] of Object.entries(at)) Object.assign(cast[k], { 1: x, 2: z, 4: sc })
+}
 cast.laptop[0].screen.material.emissiveMap = tex.hirenzo
 cast.phone[0].screen.material.emissiveMap = tex.hita
 cast.tablet[0].screen.material.emissiveMap = tex.enzoDash
@@ -348,11 +363,15 @@ cast.phone[0].body.rotation.x = -0.05
 function finale(g, t) {
   g.fillStyle = C.lilac
   g.fillRect(0, 0, W, H)
-  const size = fit(g, 'Muzeeb Shaik', W * 0.92)
-  letters(g, 'Muzeeb Shaik', W / 2, H * 0.335, size, C.deep, (i) => {
-    const s = spring((t - 0.28 - i * 0.016) * 2.6, 2, 5)
+  const drop = (lag) => (i) => {
+    const s = spring((t - 0.28 - (i + lag) * 0.016) * 2.6, 2, 5)
     return { y: (1 - s) * -H * 0.5, sy: mix(1.7, 1, clamp(s)) }
-  })
+  }
+  if (TALL) {
+    const size = fit(g, 'Muzeeb', W * 0.84)
+    letters(g, 'Muzeeb', W / 2, H * 0.2, size, C.deep, drop(0))
+    letters(g, 'Shaik', W / 2, H * 0.2 + size * 0.92, size, C.deep, drop(7))
+  } else letters(g, 'Muzeeb Shaik', W / 2, H * 0.335, fit(g, 'Muzeeb Shaik', W * 0.92), C.deep, drop(0))
   tex.hirenzo.paint(0.1 + (t / 3.5) * 0.86)
   tex.hita.paint(0.1 + (t / 3.5) * 0.82)
   tex.enzoDash.paint(0.05 + (t / 3.5) * 0.7)
@@ -378,15 +397,16 @@ function finale(g, t) {
   const after = t - 1.5
   cast.logo[0].ball.position.y = rest + (1 - u * u) * 9 + (after > 0 ? Math.abs(Math.sin(after * 6.3)) * 0.8 * Math.exp(-after * 3.4) : 0)
   render(g, troupe, () => {
-    const d = mix(18.6, 17.2, out(clamp(t / 3.5)))
+    const d = mix(18.6, 17.2, out(clamp(t / 3.5))) * (TALL ? 1.5 : 1)
     const yaw = mix(0.1, -0.03, out(clamp(t / 3.5)))
-    camera.position.set(0.4 + Math.sin(yaw) * d, 1.2 + Math.sin(0.2) * d, Math.cos(yaw) * Math.cos(0.2) * d)
+    const tilt = TALL ? 0.5 : 0.2
+    camera.position.set(0.4 + Math.sin(yaw) * d, 1.2 + Math.sin(tilt) * d, Math.cos(yaw) * Math.cos(tilt) * d)
     camera.lookAt(0.4, 1.2, 0)
-    camera.setViewOffset(W, H, 0, -H * 0.115, W, H)
+    camera.setViewOffset(W, H, 0, -H * (TALL ? 0.1 : 0.115), W, H)
   })
   const c = out(span(t, 1.5, 1.9))
   g.globalAlpha = c
-  letters(g, 'Full stack developer', W / 2, H * 0.945 + (1 - c) * 50, 54, C.ink, undefined, 640)
+  letters(g, 'Full stack developer', W / 2, H * (TALL ? 0.93 : 0.945) + (1 - c) * 50, TALL ? 64 : 54, C.ink, undefined, 640)
   g.globalAlpha = 1
 }
 
